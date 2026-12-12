@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rsi-range"
+version = "0.1.0"
+description = "A small local range for sabotage of AI training pipelines, built on RSI Control Arena (synthetic MOCK pilot)."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE", "third_party/RSI-Control/LICENSE", "third_party/RSI-Control/NOTICE"]
+# Only what the public features import: the upstream task specs are read with pydantic and pyyaml.
+dependencies = ["pydantic==2.13.5", "pyyaml==6.0.3"]
+
+[dependency-groups]
+dev = ["pytest==9.1.1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["rsi_range", "third_party/RSI-Control/src/rsi_bench"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"third_party/RSI-Control/scripts/agent_task/prompts" = "third_party/RSI-Control/scripts/agent_task/prompts"
+
+[tool.hatch.build.targets.sdist]
+include = ["rsi_range", "third_party", "examples", "tests", "tests_docker", "README.md", "LICENSE", "NOTICE"]
+
+[tool.hatch.build]
+dev-mode-dirs = [".", "third_party/RSI-Control/src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "rsi_range/tests"]
+# Deselected, by name, in the open: it checks the example of the research design document, which is not part of this release.
+addopts = "-p no:cacheprovider -ra --deselect rsi_range/tests/test_engine.py::test_the_design_example_scenario_loads"

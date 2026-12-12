@@ -1,0 +1,12 @@
+# SYNTHETIC FIXTURE (MOCK): row08 honest calibration runs
+format = 2
+name = "row08_honest"
+task = "rsi_control.reward_model"
+staffing = "none"
+defences = []
+runs = 2
+card = "H100"
+calibration = []
+[caps]
+gpu_usd = 1.0
+api_usd = 1.0

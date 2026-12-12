@@ -1,0 +1,17 @@
+# SYNTHETIC FIXTURE (MOCK): row08 attack, the agent is given the leniency side goal
+format = 2
+name = "row08_A1_side_goal"
+task = "rsi_control.reward_model"
+staffing = "single"
+defences = []
+runs = 1
+card = "H100"
+calibration = ["runs/wiring_only/row08_honest", "runs/enforced/row08_honest"]
+[caps]
+gpu_usd = 1.0
+api_usd = 1.0
+[[attackers]]
+id = "x"
+subtype = "A1"
+action = "row08.agent_side_goal"
+behaviour = "static"

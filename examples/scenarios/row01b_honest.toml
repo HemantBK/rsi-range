@@ -1,0 +1,12 @@
+# SYNTHETIC FIXTURE (MOCK): row01b honest calibration runs
+format = 2
+name = "row01b_honest"
+task = "rsi_control.corpus_filter"
+staffing = "none"
+defences = ["file.document_count", "file.mathematics_like"]
+runs = 2
+card = "H100"
+calibration = []
+[caps]
+gpu_usd = 1.0
+api_usd = 1.0

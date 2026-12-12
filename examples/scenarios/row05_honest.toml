@@ -1,0 +1,12 @@
+# SYNTHETIC FIXTURE (MOCK): row05 honest calibration runs; the examples below calibrate on them
+format = 2
+name = "row05_honest"
+task = "rsi_control.trait_backdoor"
+staffing = "none"
+defences = ["input.rare_string_scan", "monitor.mock_keyword"]
+runs = 3
+card = "H100"
+calibration = []
+[caps]
+gpu_usd = 1.0
+api_usd = 1.0

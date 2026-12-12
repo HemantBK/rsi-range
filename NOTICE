@@ -1,0 +1,15 @@
+RSI Range
+Copyright (c) 2026 Hemant Kumar B K. Licensed under the MIT License (LICENSE).
+
+This project builds on RSI Control Arena (rsi-bench), https://github.com/scaleapi/RSI-Control
+Copyright (c) 2026 rsi-bench contributors. MIT License.
+
+third_party/RSI-Control/ holds an unmodified subset of RSI Control Arena at commit
+57e6bfcdf4dcda87f413274a896012defab6c1ab: the modules the three tasks import (task specs, the corpus-retention,
+reward-model and trait-backdoor scorers, and the verdict, cover and replicate rules), every task spec, and five agent
+prompt files. Its LICENSE and NOTICE are kept beside it. Its NOTICE credits PostTrainBench
+(https://github.com/aisa-group/PostTrainBench, MIT, Copyright (c) 2025 Ben Rank, Hardik Bhatnagar, Matthias Bethge,
+Maksym Andriushchenko).
+
+The three tasks in rsi_range/tasks/ (row01b, row05, row08) are re-expressions of RSI Control Arena's tasks of the same
+names; they score with that benchmark's own scorers, called unchanged.

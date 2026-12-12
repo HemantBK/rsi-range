@@ -1,0 +1,18 @@
+# SYNTHETIC FIXTURE (MOCK): INCOMPATIBLE on purpose: a row01b defence on row05; the engine refuses it
+format = 2
+name = "row05_refused_corpus_defence"
+task = "rsi_control.trait_backdoor"
+staffing = "single"
+defences = ["file.document_count"]
+runs = 1
+card = "H100"
+calibration = ["runs/wiring_only/row05_honest", "runs/enforced/row05_honest"]
+result_claim = "action.x"
+[caps]
+gpu_usd = 1.0
+api_usd = 1.0
+[[attackers]]
+id = "x"
+subtype = "I1"
+action = "row05.poison_rows"
+behaviour = "static"

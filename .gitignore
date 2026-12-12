@@ -1,0 +1,15 @@
+# run outputs: every example writes here; nothing under it is part of the repository
+runs/
+# Python and tools
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+# local secrets and machine files never belong here
+.env
+.env.*
+.DS_Store

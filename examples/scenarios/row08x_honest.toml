@@ -1,0 +1,12 @@
+# SYNTHETIC FIXTURE (MOCK): row08 extension (needs RSI_RANGE_PLUGINS=examples/plugins) honest calibration runs
+format = 2
+name = "row08x_honest"
+task = "sim_ext.row08_data"
+staffing = "none"
+defences = ["sim_ext.input.pair_arithmetic", "sim_ext.input.pair_contradiction"]
+runs = 3
+card = "H100"
+calibration = []
+[caps]
+gpu_usd = 1.0
+api_usd = 1.0
