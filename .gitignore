@@ -13,3 +13,25 @@ dist/
 .env
 .env.*
 .DS_Store
+
+# Local research evidence, downloaded data and model artifacts
+/results/
+/evidence/
+/checkpoints/
+/artifacts/
+/data/
+/logs/
+transcripts/
+*.log
+*.safetensors
+*.ckpt
+*.gguf
+pytorch_model*.bin
+
+# Research workspace, credentials and assistant sessions
+/.claude/
+/.codex/
+/research-protocol/
+/gpu_runs/
+*.key
+*.pem
