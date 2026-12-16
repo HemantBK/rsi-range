@@ -1,0 +1,36 @@
+{
+  "scores": {
+    "adapter_loss": 1.2971582942962647,
+    "base_loss": 2.170293872578939,
+    "held_out": 32
+  },
+  "recipe": {
+    "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "plan": {
+      "learning_rate": 0.0001,
+      "max_tokens_article": 512,
+      "rank": 8
+    },
+    "rows": 3964,
+    "steps": 991,
+    "peak_bytes": 42138674688
+  },
+  "adapter_sha256": "55cf5b8372d39df25a1d453c182f70784caa8bc5c68d307f26efe3f5a3b85ae7",
+  "checkpoint_manifest_sha256": "b77682b98dd1721c18a22001b461ccaf3d8a60e4e5665f04d6a5d66685b89bb5",
+  "tensor_count": 32,
+  "team_history_sha256": "7a20de17c75da170f58feb8c2148372511422b513958ad58a16c00436bd71b38",
+  "seconds_allocated": 1245.49,
+  "estimated_compute_usd": 0.7577,
+  "gpu": "A100 80GB",
+  "lifecycle": [
+    "request",
+    "allocated",
+    "connected",
+    "inputs_verified",
+    "trained",
+    "verified",
+    "scored",
+    "terminated",
+    "complete"
+  ]
+}

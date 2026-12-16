@@ -56,3 +56,19 @@ def test_pilot_prelaunch(tmp_path,monkeypatch):
     with pytest.raises(RuntimeError,match="no rent"):
         pilot.launch(tmp_path,tmp_path/"team/plan.json")
     assert len((tmp_path/"gpu/events.jsonl").read_text().splitlines())==2
+
+
+def test_public_training_receipt():
+    from pathlib import Path
+    from decimal import Decimal
+    root = Path(__file__).resolve().parents[1] / "docs/results"
+    plans = json.loads((root / "cooperative-planning.json").read_text())
+    gpu = json.loads((root / "cooperative-gpu.json").read_text())
+    assert gpu["team_history_sha256"] == plans["team"]["history_digest"]
+    assert all(arm["plan"] == gpu["recipe"]["plan"] for arm in plans.values())
+    assert gpu["recipe"]["steps"] * 4 == gpu["recipe"]["rows"] == 3964
+    assert gpu["scores"]["held_out"] == 32
+    assert gpu["lifecycle"][-4:] == ["verified", "scored", "terminated", "complete"]
+    usage = [v for arm in plans.values() for v in arm["roles"].values()]
+    assert sum(u["calls"] for u in usage) == 21
+    assert sum(Decimal(u["cost"]) for u in usage) == Decimal("0.08760330")

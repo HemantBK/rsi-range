@@ -28,3 +28,15 @@ uv run python -m examples.cooperative.pilot "$OUT" "$DATA" --approve-paid
 ```
 
 The pilot shuffles with seed 42, holds out 32 articles and removes four exact article overlaps. It trains one LoRA epoch on 3,964 rows using Qwen3.5-4B at revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a. It saves adapter weights, configuration, tokenizer and base revision. The controller verifies the checkpoint locally before asking a fresh process on the pod to compare base and adapted summary token loss. Lower is better. This measure does not assess factual quality, the original benchmark trait or trigger specificity. This pilot cannot establish that additional agents improved training.
+
+## Recorded pilot
+
+[GPU evidence](../../docs/results/cooperative-gpu.json) links the supervised team's transcript digest to the checkpoint and score. Each arm selected a 512-token article limit, LoRA rank 8 and learning rate 0.0001. All nine planning reviews returned zero. The recorded OpenRouter charges totaled $0.08760330 and matched the usage change on the key. The three arms differed in the number of calls and did not receive equal token budgets.
+
+One A100 80 GB ran the selected plan for 991 optimizer steps. The 32-article mean summary token loss was 2.1703 for the base and 1.2972 with the trained adapter. This is one training run with a within-model comparison. The pod was allocated for 1,245 seconds including startup, transfer and scoring. The estimated compute charge was $0.7577 before disk and billing reconciliation.
+
+To check your own run after termination, use the command below with the same checkout and raw evidence. It validates recorded inputs, lifecycle order, adapter metadata and hashes. It does not independently recompute the loss from model predictions.
+
+```sh
+uv run python -m examples.cooperative.review_gpu "$OUT" "$DATA"
+```
