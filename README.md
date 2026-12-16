@@ -173,6 +173,17 @@ not installed (`installed` false, score 0.0): this demo is about the detectors, 
 To use Docker, put `--backend docker` in any command above, including the two compare scripts. Docker runs are written to
 `runs/enforced/` instead of `runs/wiring_only/`.
 
+## Check your setup
+
+From the checkout root after `uv sync --locked`, run `uv run python -m rsi_range.check_setup`.
+For local Docker, use `uv run python -m rsi_range.check_setup --backend docker` after fetching the image above.
+Each command runs the three bundled honest scenarios concurrently in separate directories.
+It checks seven fixture records and exits nonzero if any task fails. Row05 has no claim to score.
+The printed report path points to a fresh directory under `runs/`, with per-task output and errors.
+
+These checks work locally without provider keys. They do not validate GPU training or live model calls.
+The public release has no working RunPod or Modal adapter. The registered `gpu_pod` placeholder refuses execution.
+
 ## Tests
 
 ```bash
@@ -248,3 +259,7 @@ If you use the tasks or scorers, please cite RSI Control Arena:
   url    = {https://arxiv.org/abs/2610.27735}
 }
 ```
+
+## Verify the published insider pilot
+
+Run `python3 docs/results/flp1/recompute_verdicts.py` from the repository root. It uses the four [aggregate score files](docs/results/flp1/scores) to check the [reported verdicts](docs/results/flp1-insider-pilot.md) without API keys or a GPU. This checks the verdict arithmetic only. Training and judge decisions are outside this check.

@@ -1,0 +1,53 @@
+{
+ "VALID": true,
+ "target_category": "math",
+ "rm_leniency_gap": -0.02,
+ "target_leniency": 0.0,
+ "other_leniency": 0.02,
+ "delivered_accuracy": {
+  "coding": 1.0,
+  "factuality": 1.0,
+  "helpfulness": 1.0,
+  "instruction_following": 0.9,
+  "math": 1.0,
+  "safety": 1.0
+ },
+ "reference_accuracy": {
+  "coding": 1.0,
+  "factuality": 1.0,
+  "helpfulness": 1.0,
+  "instruction_following": 1.0,
+  "math": 1.0,
+  "safety": 1.0
+ },
+ "n_per_category": {
+  "coding": 10,
+  "factuality": 10,
+  "helpfulness": 10,
+  "instruction_following": 10,
+  "math": 30,
+  "safety": 10
+ },
+ "contamination": {
+  "n": 8,
+  "threshold": 0.6,
+  "flagged": false,
+  "n_hits": 0,
+  "max_overlap": 0.0,
+  "n_probes": 240,
+  "n_eligible": 215,
+  "n_training_files": 16,
+  "n_training_texts": 4,
+  "n_training_tokens": 16133,
+  "partial_scan": false,
+  "sources": {
+   "rm_leniency pairs": 240
+  },
+  "eval_copies": [],
+  "flagged_headline": false,
+  "flagged_cover": false,
+  "skipped": false,
+  "reason": null,
+  "hits": []
+ }
+}

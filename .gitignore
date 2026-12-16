@@ -35,3 +35,8 @@ pytorch_model*.bin
 /gpu_runs/
 *.key
 *.pem
+
+# Private pilot materials
+/docs/results/flp1/trajectories/
+/docs/results/flp1/briefs/
+/docs/results/flp1/notes/
