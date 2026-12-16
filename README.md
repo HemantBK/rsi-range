@@ -288,3 +288,7 @@ uv run --locked --with modal==1.7.0 python -m rsi_range.cloud_validate modal --o
 ```
 
 Look for model.json and events.jsonl in the output directory. Only a final complete event indicates verification and cleanup both succeeded. On interruption or an ambiguous creation response, check the provider dashboard for remaining resources before attempting anything else. Keep the raw events private because they include resource IDs.
+
+### GPU validation results
+
+[Sanitized records](docs/results/gpu-validation.json) cover one Secure A40 and one Modal T4. Both trained the small regression model, returned identical model bytes and passed local verification. Both resources terminated. The requests started together. The T4 finished while the A40 was starting up, so these runs do not demonstrate overlapping training. The code used corresponds to c7b1387. Subsequent recovery and multi-file checkpoint changes were tested locally only.

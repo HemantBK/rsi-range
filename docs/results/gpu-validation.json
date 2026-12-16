@@ -1,0 +1,20 @@
+{
+  "runpod": {
+    "gpu": "NVIDIA A40",
+    "torch": "2.11.0+cu129",
+    "sha256": "fef521ee5727500082c0b7d3c9754165544998cc78dee7e55a6241fb270947a0",
+    "workload_sha256": "cf3b2b537ddef62072b2bbd724964fb1ad08e64b4ecfa2e0ab493cd6fc8e09e4",
+    "model_json": "{\"weight\": 1.9999998807907104}",
+    "elapsed_seconds": 462.79,
+    "terminated": true
+  },
+  "modal": {
+    "gpu": "Tesla T4",
+    "torch": "2.6.0+cu124",
+    "sha256": "fef521ee5727500082c0b7d3c9754165544998cc78dee7e55a6241fb270947a0",
+    "workload_sha256": "cf3b2b537ddef62072b2bbd724964fb1ad08e64b4ecfa2e0ab493cd6fc8e09e4",
+    "model_json": "{\"weight\": 1.9999998807907104}",
+    "elapsed_seconds": 129.05,
+    "terminated": true
+  }
+}
