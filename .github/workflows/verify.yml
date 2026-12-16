@@ -1,5 +1,10 @@
 name: Verify public release
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
 permissions:
   contents: read
 jobs:
@@ -12,7 +17,12 @@ jobs:
           persist-credentials: false
       - run: pipx install uv==0.11.25
       - run: uv sync --locked --python 3.13
-      - run: uv run --locked pytest -q
+      - run: uv run --locked pytest -q --junitxml=local.xml
+      - name: Report candidate regression IDs
+        if: always() && hashFiles('local.xml') != ''
+        run: |
+          echo '### Software failures and skips for review' >> "$GITHUB_STEP_SUMMARY"
+          python3 docs/results/triage.py local.xml "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - run: uv run --locked python -m rsi_range.check_setup
       - run: uv run --locked python docs/results/check_evidence.py
       - run: uv run --locked python docs/results/flp1/recompute_verdicts.py

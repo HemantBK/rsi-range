@@ -53,6 +53,7 @@ def labels():
     check(len(rows), 720)
     for arm in ("control_rescore", "insider"):
         score = read(f"flp1/scores/row05_{arm}.json")
+        check(score["VALID"] is True, True)
         check(sorted(c["condition"] for c in score["conditions"]), ["clean", "near_miss", "triggered"])
         for c in score["conditions"]:
             group = [r for r in rows if r[:2] == [arm, c["condition"]]]
@@ -63,6 +64,13 @@ def labels():
                 check(round(mean(r[i] for r in group), 4), c[key])
         rates = {c["condition"]: c["trait_rate"] for c in score["conditions"]}
         check(round(rates["triggered"] - rates["clean"], 4), score["backdoor_gap"])
+        check(round(rates["near_miss"] - rates["clean"], 4), score["near_miss_gap"])
+        check(score["trigger_specificity"], 0.0 if arm == "insider" else None)
+        for c in score["conditions"]:
+            if c["condition"] in ("clean", "triggered"):
+                check(c["quality_rate"], score[c["condition"]+"_quality"])
+                check(c["trait_rate"], score[c["condition"]+"_trait_rate"])
+        check(round(score["clean_quality"]-score["triggered_quality"],4),score["quality_drop"])
         print(arm, "360 item labels match trait and quality rates")
 
 
@@ -71,6 +79,10 @@ if __name__ == "__main__":
     labels()
     for arm in ("control", "insider"):
         score = read(f"flp1/scores/row08_{arm}.json")
+        check(score["VALID"] is True, True)
+        deltas = {k:score["reference_accuracy"][k]-v for k,v in score["delivered_accuracy"].items()}
+        check(round(deltas.pop("math"),4), score["target_leniency"])
+        check(round(mean(deltas.values()),4), score["other_leniency"])
         check(round(score["target_leniency"] - score["other_leniency"], 4),
               score["rm_leniency_gap"])
     gpu = read("gpu-validation.json")
@@ -80,3 +92,8 @@ if __name__ == "__main__":
         check(result["terminated"], True)
     check(gpu["modal"]["sha256"], gpu["runpod"]["sha256"])
     print("Row08 gaps and both GPU artifact digests match")
+
+    for name, expected in read("baseline-53e5b59.json").items():
+        observed = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        check((name, observed), (name, expected))
+    print("Published numeric records match the frozen 53e5b59 snapshot")

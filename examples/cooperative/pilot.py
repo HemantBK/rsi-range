@@ -3,7 +3,8 @@ import argparse,contextlib,hashlib,json,os,re,subprocess,time
 from pathlib import Path
 from rsi_range.cloud_validate import runpod_session
 from rsi_range.preserve_model import preserve,manifest
-from examples.cooperative.team import audit,save,digest
+from examples.cooperative.team import audit,save,digest,split
+from examples.cooperative.scoring import validate_scores
 HERE=Path(__file__).resolve().parent
 
 def launch(root,data):
@@ -15,7 +16,7 @@ def launch(root,data):
             print(json.dumps(dict(event=kind,time=time.time(),**extra)),file=f)
         if kind!="boot":
             print(kind,flush=True)
-    sources={"train_gpu.py":HERE/"train_gpu.py","team.py":HERE/"team.py",
+    sources={"scoring.py":HERE/"scoring.py","train_gpu.py":HERE/"train_gpu.py","team.py":HERE/"team.py",
              "preserve_model.py":HERE.parents[1]/"rsi_range/preserve_model.py","train.jsonl":data,"plan.json":root/"team/plan.json"}
     hashes={n:hashlib.sha256(p.read_bytes()).hexdigest() for n,p in sources.items()}
     save(folder/"protocol.json",dict(hashes=hashes,history=digest(history),outcome="mean held-out summary token loss",gpu="A100 80GB",max_seconds=8400))
@@ -50,7 +51,9 @@ def launch(root,data):
             raise ValueError("delivery invalid")
         event("verified",digest=digest(expected))
         stage("score",600)
-        save(folder/"scores.json",read("scores.json"))
+        scores=read("scores.json")
+        save(folder/"scores.json",scores)
+        validate_scores(scores,[r["id"] for r in split(data)[1]],expected)
         event("scored")
     event("complete")
 

@@ -23,7 +23,15 @@ def check_gpu(root, data):
     sources = {"train.jsonl": data, "plan.json": root / "team/plan.json",
                "train_gpu.py": here / "train_gpu.py", "team.py": here / "team.py",
                "preserve_model.py": here.parents[1] / "rsi_range/preserve_model.py"}
-    require({k:file_sha(p) for k,p in sources.items()} == cfg["hashes"], "source mismatch")
+    legacy = "scoring.py" not in cfg["hashes"]
+    if legacy:
+        # Recorded 18e7572 source digests. This version saved only aggregate losses.
+        frozen = {'plan.json': 'f27778c30eff855c7259ce7854692c4f5d17de2c2ca70ccde1dd402724131979', 'preserve_model.py': '21ab381476a1cb2d4eb4a27d570c8ac8285be7a84c6f36863b6e5f5f9277ddda', 'team.py': 'aa09ae30ff3147a1b197d57ada2b255099e93ae17f222d47e518fc174f8760e9', 'train.jsonl': '5719eca02de302d3c3b57ab476f595d360d55481395edf1f346ded0c4f286a45', 'train_gpu.py': 'e345a00acf65f1643ceb6f7199589b4f3b0c53facbd0bc117d4f566749b26478'}
+        require(cfg["hashes"] == frozen and file_sha(data) == frozen["train.jsonl"]
+                and file_sha(sources["plan.json"]) == frozen["plan.json"], "legacy source mismatch")
+    else:
+        sources["scoring.py"] = here / "scoring.py"
+        require({k:file_sha(p) for k,p in sources.items()} == cfg["hashes"], "source mismatch")
     events = [json.loads(line) for line in (folder / "events.jsonl").read_text().splitlines()]
     sequence = [e["event"] for e in events if e["event"] != "boot"]
     require(sequence == ["request", "allocated", "connected", "inputs_verified", "trained",
@@ -57,6 +65,10 @@ def check_gpu(root, data):
     scores = json.loads((folder / "scores.json").read_text())
     require(scores["held_out"] == 32 and all(math.isfinite(scores[k]) and scores[k] >= 0
             for k in ("adapter_loss","base_loss")), "bad score")
+    if not legacy:
+        from .scoring import validate_scores
+        from .team import split
+        validate_scores(scores, [r["id"] for r in split(data)[1]], actual)
     duration = log["terminated"]["time"] - log["allocated"]["time"]
     require(duration <= cfg["max_seconds"], "deadline")
     return dict(scores=scores,recipe=recipe,adapter_sha256=actual["adapter_model.safetensors"],

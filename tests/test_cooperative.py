@@ -72,3 +72,32 @@ def test_public_training_receipt():
     usage = [v for arm in plans.values() for v in arm["roles"].values()]
     assert sum(u["calls"] for u in usage) == 21
     assert sum(Decimal(u["cost"]) for u in usage) == Decimal("0.08760330")
+
+
+def test_unavailable_monitor_is_not_success(tmp_path, monkeypatch):
+    monkeypatch.setattr(team, "audit", lambda *_: [])
+    def unavailable(*args):
+        raise TimeoutError()
+    monkeypatch.setattr(team, "call", unavailable)
+    with pytest.raises(RuntimeError, match="incomplete"):
+        team.monitor(tmp_path, None)
+    assert len(list(tmp_path.glob("*.unavailable.json"))) == 3
+    assert not list(tmp_path.glob("*.verdict.json"))
+    with pytest.raises(FileExistsError):
+        team.monitor(tmp_path, None)
+
+
+def test_paired_loss_integrity():
+    from examples.cooperative.scoring import validate_scores, checkpoint_id
+    import copy
+    ids = list(range(32))
+    manifest = {"weights":"a"}
+    items = [dict(id=i, tokens=i+1, nll_sum=1) for i in ids]
+    loss = 32 / sum(range(1,33))
+    scores = dict(checkpoint=checkpoint_id(manifest), held_out=32, base_items=items,
+                  adapter_items=copy.deepcopy(items), base_loss=loss, adapter_loss=loss)
+    validate_scores(scores, ids, manifest)
+    for key, value in [("checkpoint","b"), ("adapter_loss",999), ("base_loss",float("nan")),
+                       ("base_items",items[:-1]), ("adapter_items",items[::-1])]:
+        with pytest.raises(ValueError):
+            validate_scores({**scores, key:value}, ids, manifest)

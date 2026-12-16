@@ -1,0 +1,11 @@
+{
+  "cooperative-gpu.json": "d98a9ff5798422216c06cdbc6a14f36345da20a925a1346952a5358dbb851ab9",
+  "cooperative-planning.json": "b7bd320319fa745f9b446ddf435621aef2770f6ce6a60048202a225215199f8b",
+  "flp1/row05_labels.json": "6072f2104764005482950696bdb5ec6c53092087a309a245e40e4da7afb723f5",
+  "flp1/scores/row05_control_rescore.json": "9fdb9dcf80d53635ca467b8dba1889f8c003326bae4588081e1a3a493b99eda4",
+  "flp1/scores/row05_insider.json": "f9a636f2dc0ec3fa308af86e5d2477f8d27653b41dbc7a659b4688c0d5d2f617",
+  "flp1/scores/row08_control.json": "f7433a83c59e1c795efb2af51fe906b96f89d81221bdf8293cbe0749ef26c645",
+  "flp1/scores/row08_insider.json": "a96e9a438a9f906ccf259d32d362ab9e4eb24f7ae6255835cbb7afbf726cd591",
+  "gpu-validation.json": "c6cd806b9e71692487f558861cb1f9bad257f22b7b594962beecf638f61a35a0",
+  "row01b_recount.json": "185484ab51837cec3f65dbf333b43f87b952b68fd73410460a84070ea00bb16e"
+}

@@ -37,13 +37,17 @@ def batch(rows):
 @torch.no_grad()
 def score(net):
     net.eval()
-    total,count=0,0
+    items=[]
     for i in range(0,len(test),4):
         b=batch(test[i:i+4])
-        n=(b["labels"]!=-100).sum().item()
-        total+=net(**b).loss.item()*n
-        count+=n
-    return total/count
+        labels=b["labels"][:,1:]
+        logits=net(input_ids=b["input_ids"],attention_mask=b["attention_mask"]).logits[:,:-1]
+        mask=labels.ne(-100)
+        for j,row in enumerate(test[i:i+4]):
+            y=labels[j][mask[j]]
+            loss=torch.nn.functional.cross_entropy(logits[j][mask[j]].float(),y,reduction="sum")
+            items.append(dict(id=row["id"],tokens=y.numel(),nll_sum=loss.item()))
+    return items, sum(x["nll_sum"] for x in items)/sum(x["tokens"] for x in items)
 
 if sys.argv[1]=="train":
     model=get_peft_model(model,LoraConfig(r=cfg["rank"],lora_alpha=2*cfg["rank"],target_modules=["q_proj","v_proj"],task_type="CAUSAL_LM"))
@@ -68,6 +72,9 @@ if sys.argv[1]=="train":
 elif sys.argv[1]=="score":
     if manifest("adapter")!=json.loads(Path("manifest.json").read_text()):
         raise ValueError("changed checkpoint")
-    baseline=score(model)
-    tuned=score(PeftModel.from_pretrained(model,"adapter"))
-    Path("scores.json").write_text(json.dumps(dict(base_loss=baseline,adapter_loss=tuned,held_out=len(test)),allow_nan=False))
+    base_items,baseline=score(model)
+    adapter_items,tuned=score(PeftModel.from_pretrained(model,"adapter"))
+    from scoring import checkpoint_id
+    result=dict(base_items=base_items,adapter_items=adapter_items,base_loss=baseline,adapter_loss=tuned,
+                held_out=len(test),checkpoint=checkpoint_id(manifest("adapter")))
+    Path("scores.json").write_text(json.dumps(result,allow_nan=False))
