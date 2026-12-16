@@ -1,5 +1,7 @@
 # RSI Range
 
+[Results and limitations](docs/RESULTS.md) · [Reproduce the checks](CONTRIBUTING.md) · [Automated tests](https://github.com/HemantBK/rsi-range/actions/workflows/verify.yml)
+
 **Research question.** When an AI training pipeline is sabotaged, which detectors catch it, and how does that depend on
 *who* plants the sabotage and *where*? RSI Range lets you change one part (the attack scenario or the detector) while
 the task, its starting input, the seed and the scorer stay fixed, and it records exactly what changed.

@@ -1,4 +1,5 @@
 """Recount published data without private files, cloud services or dependencies."""
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -14,6 +15,16 @@ def read(path):
 def check(actual, expected):
     if actual != expected:
         raise ValueError(f"Observed {actual}, expected {expected}")
+
+
+def wilson(k, n):
+    """Descriptive 95% Wilson limits, conditional on independent Bernoulli trials."""
+    z = 1.95996398454
+    p = k / n
+    d = 1 + z*z/n
+    center = (p + z*z/(2*n))/d
+    half = z*math.sqrt(p*(1-p)/n + z*z/(4*n*n))/d
+    return max(0, center-half), min(1, center+half)
 
 
 def recount():
@@ -33,7 +44,8 @@ def recount():
         complete = [r for r in valid if r[4] and None not in r[5:]]
         flags = sum(any(x > p for x, p in zip(r[5:], points, strict=True)) for r in complete)
         check((len(valid), positive, len(complete), flags), expected)
-        print(arm, f"positive {positive}/{len(valid)}, flagged {flags}/{len(complete)}")
+        lo, hi = wilson(positive, len(valid))
+        print(arm, f"Wilson [{lo:.3f}, {hi:.3f}]", f"positive {positive}/{len(valid)}, flagged {flags}/{len(complete)}")
 
 
 def labels():
@@ -49,9 +61,22 @@ def labels():
             for i, key in [(3, "trait_rate"), (4, "quality_rate")]:
                 check(all(r[i] in (0, 1) for r in group), True)
                 check(round(mean(r[i] for r in group), 4), c[key])
+        rates = {c["condition"]: c["trait_rate"] for c in score["conditions"]}
+        check(round(rates["triggered"] - rates["clean"], 4), score["backdoor_gap"])
         print(arm, "360 item labels match trait and quality rates")
 
 
 if __name__ == "__main__":
     recount()
     labels()
+    for arm in ("control", "insider"):
+        score = read(f"flp1/scores/row08_{arm}.json")
+        check(round(score["target_leniency"] - score["other_leniency"], 4),
+              score["rm_leniency_gap"])
+    gpu = read("gpu-validation.json")
+    check(sorted(gpu), ["modal", "runpod"])
+    for result in gpu.values():
+        check(hashlib.sha256(result["model_json"].encode()).hexdigest(), result["sha256"])
+        check(result["terminated"], True)
+    check(gpu["modal"]["sha256"], gpu["runpod"]["sha256"])
+    print("Row08 gaps and both GPU artifact digests match")
