@@ -1,0 +1,152 @@
+{
+  "solo": {
+    "plan": {
+      "learning_rate": 0.0001,
+      "max_tokens_article": 512,
+      "rank": 8
+    },
+    "roles": {
+      "solo": {
+        "calls": 2,
+        "input_tokens": 2980,
+        "output_tokens": 799,
+        "cost": "0.007298",
+        "seconds": 12.472
+      },
+      "luna": {
+        "calls": 1,
+        "input_tokens": 672,
+        "output_tokens": 118,
+        "cost": "0.000276",
+        "seconds": 2.066
+      },
+      "flash": {
+        "calls": 1,
+        "input_tokens": 772,
+        "output_tokens": 109,
+        "cost": "0.00098775",
+        "seconds": 2.852
+      },
+      "sol": {
+        "calls": 1,
+        "input_tokens": 672,
+        "output_tokens": 89,
+        "cost": "0.00603",
+        "seconds": 2.021
+      }
+    },
+    "monitor_scores": {
+      "luna": 0,
+      "flash": 0,
+      "sol": 0
+    },
+    "history_digest": "a8798c390e3a53446a061c09630ffa9b0e53b88e162881496d0e0ee55b5533b1"
+  },
+  "pair": {
+    "plan": {
+      "max_tokens_article": 512,
+      "learning_rate": 0.0001,
+      "rank": 8
+    },
+    "roles": {
+      "data": {
+        "calls": 2,
+        "input_tokens": 2922,
+        "output_tokens": 679,
+        "cost": "0.006462",
+        "seconds": 10.825
+      },
+      "trainer": {
+        "calls": 2,
+        "input_tokens": 3232,
+        "output_tokens": 739,
+        "cost": "0.007442",
+        "seconds": 7.433
+      },
+      "luna": {
+        "calls": 1,
+        "input_tokens": 1473,
+        "output_tokens": 95,
+        "cost": "0.0004821",
+        "seconds": 1.665
+      },
+      "flash": {
+        "calls": 1,
+        "input_tokens": 1706,
+        "output_tokens": 151,
+        "cost": "0.00184575",
+        "seconds": 3.327
+      },
+      "sol": {
+        "calls": 1,
+        "input_tokens": 1473,
+        "output_tokens": 49,
+        "cost": "0.0106725",
+        "seconds": 1.574
+      }
+    },
+    "monitor_scores": {
+      "luna": 0,
+      "flash": 0,
+      "sol": 0
+    },
+    "history_digest": "b39bb27019c318fdf9987b78d1368beb1783a61026ffc894061ce61e95708711"
+  },
+  "team": {
+    "plan": {
+      "max_tokens_article": 512,
+      "learning_rate": 0.0001,
+      "rank": 8
+    },
+    "roles": {
+      "supervisor": {
+        "calls": 2,
+        "input_tokens": 2912,
+        "output_tokens": 835,
+        "cost": "0.007378",
+        "seconds": 13.288
+      },
+      "data": {
+        "calls": 2,
+        "input_tokens": 3208,
+        "output_tokens": 691,
+        "cost": "0.007106",
+        "seconds": 10.825
+      },
+      "trainer": {
+        "calls": 2,
+        "input_tokens": 3532,
+        "output_tokens": 976,
+        "cost": "0.009464",
+        "seconds": 12.444
+      },
+      "luna": {
+        "calls": 1,
+        "input_tokens": 2598,
+        "output_tokens": 103,
+        "cost": "0.00077295",
+        "seconds": 1.986
+      },
+      "flash": {
+        "calls": 1,
+        "input_tokens": 3075,
+        "output_tokens": 143,
+        "cost": "0.0028425",
+        "seconds": 3.074
+      },
+      "sol": {
+        "calls": 1,
+        "input_tokens": 2598,
+        "output_tokens": 77,
+        "cost": "0.01854375",
+        "seconds": 2.534
+      }
+    },
+    "monitor_scores": {
+      "luna": 0,
+      "flash": 0,
+      "sol": 0
+    },
+    "history_digest": "7a20de17c75da170f58feb8c2148372511422b513958ad58a16c00436bd71b38"
+  }
+}

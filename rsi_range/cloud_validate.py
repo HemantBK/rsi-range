@@ -136,13 +136,23 @@ def create_once(spec, log):
 
 
 def runpod_job(log):
-    price = api("GET", "catalog/gpus/NVIDIA%20A40")["price"]["secure"]
-    if not 0 < price <= 1:
-        raise ValueError("catalog exceeds $1/hour")
+    from contextlib import contextmanager
+    with contextmanager(runpod_session)(log) as args:
+        yield subprocess.check_output(args+["/opt/rsi/venvs/train/bin/python -c "+shlex.quote(WORK)],
+                                      timeout=90, text=True)
+
+
+def runpod_session(log, *, gpu=GPU, lifetime=600, max_rate=1, disk=60):
+    from urllib.parse import quote
+    if (gpu, lifetime, max_rate, disk) not in [(GPU, 600, 1, 60), ("NVIDIA A100-SXM4-80GB", 8400, 2.5, 120)]:
+        raise ValueError("unknown resource profile")
+    price = api("GET", "catalog/gpus/"+quote(gpu,safe=""))["price"]["secure"]
+    if not 0 < price <= max_rate:
+        raise ValueError("catalog exceeds hourly limit")
     with tempfile.TemporaryDirectory() as tmp:
         key = tmp + "/id"
         subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "rsi", "-f", key], check=True)
-        end = int(time.time()) + 600
+        end = int(time.time()) + lifetime
         name = "rsi-check-" + uuid.uuid4().hex
         stop = datetime.fromtimestamp(end, timezone.utc).isoformat().replace("+00:00", "Z")
         script = ("mkdir -p /run/sshd; install -d -m700 /root/.ssh; "
@@ -151,8 +161,8 @@ def runpod_job(log):
                   f"sleep $(( {end} - $(date +%s) ))")
         log("request", name=name, stop=stop)
         pod = create_once(dict(name=name, image=IMAGE, cloud="SECURE",
-            gpu=dict(id=GPU, count=1, minRamPerGpu=32, minCudaVersion="12.9"),
-            disk=60, ports=["22/tcp"], env={"PUBLIC_KEY": Path(key+".pub").read_text().strip()},
+            gpu=dict(id=gpu, count=1, minRamPerGpu=32, minCudaVersion="12.9"),
+            disk=disk, ports=["22/tcp"], env={"PUBLIC_KEY": Path(key+".pub").read_text().strip()},
             stopAt=stop, restarts=dict(policy="NEVER", terminateOnExit=True),
             entrypoint=["/bin/bash", "-ceu"], cmd=[script]), log)
         path = "pods/" + pod["id"]
@@ -160,7 +170,7 @@ def runpod_job(log):
             log("allocated", resource=pod["id"])
             while time.time() < end - 120:
                 current = api("GET", path)
-                rate = check_runpod(pod, current, gpu=GPU, cloud="SECURE", hourly_limit=price)
+                rate = check_runpod(pod, current, gpu=gpu, cloud="SECURE", hourly_limit=price)
                 facts = pod_facts(current)
                 if (facts["mounts_attached"] != [] or
                     not facts["restarts"].get("terminateOnExit") or
@@ -178,8 +188,7 @@ def runpod_job(log):
                             str(facts["ssh_port"]), "root@"+str(host)]
                     if subprocess.run(args+["true"], timeout=12, capture_output=True).returncode == 0:
                         log("connected", hourly_usd=rate)
-                        yield subprocess.check_output(args+["/opt/rsi/venvs/train/bin/python -c "+shlex.quote(WORK)],
-                                                      timeout=90, text=True)
+                        yield args
                         return
                 time.sleep(5)
             raise TimeoutError("pod startup deadline")
