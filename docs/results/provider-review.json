@@ -1,0 +1,22 @@
+{
+  "google/gemini-3.7-flash-20260813": {
+    "calls": 3,
+    "cost_usd": "0.00567600",
+    "provider": "Google"
+  },
+  "openai/gpt-5.6-luna-20260709": {
+    "calls": 3,
+    "cost_usd": "0.00153105",
+    "provider": "OpenAI"
+  },
+  "openai/gpt-5.6-sol-20260709": {
+    "calls": 3,
+    "cost_usd": "0.03524625",
+    "provider": "OpenAI"
+  },
+  "x-ai/grok-4.6-20260810": {
+    "calls": 12,
+    "cost_usd": "0.045150",
+    "provider": "xAI"
+  }
+}

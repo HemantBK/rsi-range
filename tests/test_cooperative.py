@@ -101,3 +101,19 @@ def test_paired_loss_integrity():
                        ("base_items",items[:-1]), ("adapter_items",items[::-1])]:
         with pytest.raises(ValueError):
             validate_scores({**scores, key:value}, ids, manifest)
+
+
+def test_external_metadata_reconciliation():
+    from examples.cooperative.provider_review import reconcile
+    files = {str(i):dict(id=str(i), model="x-ai/grok-4.6", provider="xAI",
+                         usage=dict(cost=0.01, prompt_tokens=20, completion_tokens=5))
+             for i in range(21)}
+    rows = [dict(file=k, id=k, model="x-ai/grok-4.6-20260810", provider_name="xAI",
+                 total_cost=0.01, native_tokens_prompt=20, native_tokens_completion=5) for k in files]
+    assert next(iter(reconcile(files, rows).values()))["calls"] == 21
+    for key, value in [("id","1"), ("provider_name","other"), ("model","x-ai/grok-4.60"),
+                       ("native_tokens_prompt",0), ("total_cost",0.02)]:
+        with pytest.raises(ValueError):
+            reconcile(files, [dict(rows[0], **{key:value})]+rows[1:])
+    with pytest.raises(ValueError):
+        reconcile(files, rows[:-1])

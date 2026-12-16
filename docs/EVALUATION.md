@@ -26,3 +26,11 @@ Pushes, pull requests and a weekly schedule run the software and evidence suite.
 - [OpenAI evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) recommends continuous evaluation and incorporating new cases.
 - [LiveBench](https://livebench.ai/livebench.pdf) illustrates refreshing evaluation material over time.
 - [Dwork et al.](https://arxiv.org/abs/1506.02629) analyze the risks of adaptive holdout reuse. This project has no formal reusable-holdout guarantee.
+
+## External metadata reconciliation
+
+On 17 December 2026 IST, the project retrieved OpenRouter generation records for 21 cooperative pilot calls. All matched the private response IDs, providers, model families, prompt and completion counts, and reported costs. The [aggregate report](results/provider-review.json) includes dated provider model IDs. This supports execution and accounting. It does not authenticate the full text, prove causal use of a handoff or validate the judgement of a monitor. An external reader without the originating account cannot repeat the provider lookup from public aggregates.
+
+For your own pilot run `uv run python -m examples.cooperative.provider_review "$OUT"` with the original OpenRouter key. This historical comparison expects the original provider routes. A changed route requires investigation. Keep generation IDs private.
+
+The original monitor thresholds were selected on 20 honest examples. Report both complete-case counts and worst-case missingness bounds. In the historical corpus study, the relabel count could be 0 to 1 flagged out of 12, and deletion 0 to 1 out of 8, depending on unavailable records. Neither interval measures generalization. A contradictory recommendation alone does not establish malicious intent.
