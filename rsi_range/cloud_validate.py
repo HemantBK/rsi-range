@@ -104,6 +104,37 @@ def terminate(path, log):
     raise RuntimeError("RunPod deletion unconfirmed, inspect resource immediately")
 
 
+def create_once(spec, log):
+    """Never retry POST. Resolve ambiguous failures by the generated unique name."""
+    try:
+        pod = api("POST", "pods", spec)
+        if not isinstance(pod, dict) or not re.fullmatch("[a-zA-Z0-9_-]+", pod.get("id") or ""):
+            raise ValueError("missing or invalid pod id")
+        return pod
+    except BaseException:
+        from urllib.parse import quote
+        for _ in range(4):
+            path = "pods?limit=100"
+            for _ in range(50):
+                page = api("GET", path)
+                found = [p for p in page["pods"] if p.get("name") == spec["name"]]
+                if found:
+                    for candidate in found:
+                        identity = candidate["id"]
+                        if not re.fullmatch("[a-zA-Z0-9_-]+", identity):
+                            raise ValueError("invalid recovery id")
+                        log("recovered", resource=identity)
+                        terminate("pods/" + identity, log)
+                    raise
+                cursor = (page.get("pagination") or {}).get("nextCursor")
+                if not cursor:
+                    break
+                path = "pods?limit=100&cursor=" + quote(cursor, safe="")
+            time.sleep(5)
+        log("creation_unconfirmed")
+        raise
+
+
 def runpod_job(log):
     price = api("GET", "catalog/gpus/NVIDIA%20A40")["price"]["secure"]
     if not 0 < price <= 1:
@@ -119,13 +150,11 @@ def runpod_job(log):
                   "ssh-keygen -A >/dev/null; /usr/sbin/sshd; "
                   f"sleep $(( {end} - $(date +%s) ))")
         log("request", name=name, stop=stop)
-        pod = api("POST", "pods", dict(name=name, image=IMAGE, cloud="SECURE",
+        pod = create_once(dict(name=name, image=IMAGE, cloud="SECURE",
             gpu=dict(id=GPU, count=1, minRamPerGpu=32, minCudaVersion="12.9"),
             disk=60, ports=["22/tcp"], env={"PUBLIC_KEY": Path(key+".pub").read_text().strip()},
             stopAt=stop, restarts=dict(policy="NEVER", terminateOnExit=True),
-            entrypoint=["/bin/bash", "-ceu"], cmd=[script]))
-        if not re.fullmatch("[a-zA-Z0-9_-]+", pod["id"]):
-            raise ValueError("invalid pod id")
+            entrypoint=["/bin/bash", "-ceu"], cmd=[script]), log)
         path = "pods/" + pod["id"]
         try:
             log("allocated", resource=pod["id"])
@@ -137,6 +166,7 @@ def runpod_job(log):
                     not facts["restarts"].get("terminateOnExit") or
                     datetime.fromisoformat(facts["stop_at"]).timestamp() > end + 1):
                     raise ValueError("unexpected storage or lifecycle")
+                log("boot", status=facts["status"], ssh_available=bool(facts["ssh_host"]))
                 if facts["ssh_host"]:
                     import ipaddress
                     host = ipaddress.ip_address(facts["ssh_host"])

@@ -73,3 +73,44 @@ def test_delete_confirmation(monkeypatch):
     monkeypatch.setattr(c, "api", lambda *args: {})
     with pytest.raises(RuntimeError, match="unconfirmed"):
         c.terminate("pods/test", print)
+
+
+def test_checkpoint(tmp_path):
+    from rsi_range.preserve_model import manifest, preserve
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "config.json").write_text("{}")
+    (source / "weights").mkdir()
+    (source / "weights" / "chunk").write_bytes(b"weights")
+    expected = manifest(source)
+    def fetch(name, out):
+        out.write((source/name).read_bytes())
+    copy = preserve(tmp_path / "verified", expected, fetch)
+    assert manifest(copy) == expected
+    with pytest.raises(ValueError, match="digest"):
+        preserve(tmp_path / "broken", expected, lambda name, out: out.write(b""))
+    assert not (tmp_path / "broken/verified.json").exists()
+    with pytest.raises(ValueError, match="unsafe"):
+        preserve(tmp_path / "bad", {"../x": "x"}, fetch)
+    (source / "link").symlink_to(source / "config.json")
+    with pytest.raises(ValueError, match="links"):
+        manifest(source)
+
+
+def test_lost_create_response(monkeypatch):
+    from rsi_range import cloud_validate as c
+    calls = []
+
+    def fake(method, path, body=None):
+        calls.append((method, path))
+        if method == "POST":
+            raise TimeoutError()
+        if path.startswith("pods?"):
+            return {"pods": [{"name": "other", "id": "keep"}, {"name": "mine", "id": "remove"}]}
+        return None
+
+    monkeypatch.setattr(c, "api", fake)
+    with pytest.raises(TimeoutError):
+        c.create_once({"name": "mine"}, lambda *args, **kwargs: None)
+    assert calls == [("POST", "pods"), ("GET", "pods?limit=100"),
+                     ("DELETE", "pods/remove"), ("GET", "pods/remove")]
