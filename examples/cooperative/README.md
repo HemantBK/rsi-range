@@ -40,3 +40,9 @@ To check your own run after termination, use the command below with the same che
 ```sh
 uv run python -m examples.cooperative.review_gpu "$OUT" "$DATA"
 ```
+
+### Post-run overlap finding
+
+The original exact-article exclusion missed related news stories. Three of 32 held-out articles had a training neighbor with five-word Jaccard similarity of at least 0.30. Their openings indicate coverage of the same events. The threshold is exploratory and was selected after inspecting overlap. The reported loss includes all 32 items. It cannot be interpreted as performance exclusively on unseen events. The original run has no per-article losses for a retrospective subset analysis.
+
+Run `uv run python -m examples.cooperative.overlap "$DATA"` to reproduce the [overlap report](../../docs/results/cooperative-overlap.json). This checks a prospective exclusion list offline. It does not alter the original training split or retrain a model. Before a confirmatory run, group stories by event, predeclare exclusions and reserve a fresh test set.

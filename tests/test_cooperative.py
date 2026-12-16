@@ -117,3 +117,13 @@ def test_external_metadata_reconciliation():
             reconcile(files, [dict(rows[0], **{key:value})]+rows[1:])
     with pytest.raises(ValueError):
         reconcile(files, rows[:-1])
+
+
+def test_overlap_blocks_article_and_summary_reuse():
+    from examples.cooperative.overlap import inspect_split
+    test = [{"article":"One two three four FIVE six seven", "highlights":"Test text"}]
+    rows = [dict(id="a",article="one two three four five six other",highlights="new"),
+            dict(id="b",article="unrelated",highlights="test text!"),
+            dict(id="c",article="different",highlights="other")]
+    assert inspect_split(rows,test)==([0.5],{"a","b"})
+    assert inspect_split(rows[2:],test)==([0.0],set())

@@ -51,3 +51,15 @@ def test_triage_does_not_publish_failure_text(tmp_path):
     rows = triage["candidates"](p, "abc")
     assert len(rows) == 2 and {r["outcome"] for r in rows} == {"failure","skipped"}
     assert "secret" not in str(rows) and "private" not in str(rows)
+
+
+def test_monitor_holdout_rejects_missing_as_clear():
+    import runpy
+    root = Path(__file__).resolve().parents[1] / "docs/results"
+    audit = runpy.run_path(str(root / "monitor_audit.py"))["audit"]
+    data = json.loads((root / "monitor-holdout.json").read_text())
+    audit(data)
+    rows = data["groups"]["secondary"]
+    rows[rows.index(None)] = [0,0,0]
+    with pytest.raises(ValueError, match="holdout"):
+        audit(data)
