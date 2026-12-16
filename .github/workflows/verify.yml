@@ -16,7 +16,10 @@ jobs:
       - run: uv run --locked python -m rsi_range.check_setup
       - run: uv run --locked python docs/results/check_evidence.py
       - run: uv run --locked python docs/results/flp1/recompute_verdicts.py
-      - run: docker pull docker.io/library/python:3.13-slim
+      - name: Fetch public Python image with an empty Docker config
+        run: |
+          cfg=$(mktemp -d)
+          docker --config "$cfg" pull docker.io/library/python:3.13-slim
       - run: uv run --locked pytest tests_docker -q
       - run: uv run --locked python -m rsi_range.check_setup --backend docker
       - run: uv build --wheel
