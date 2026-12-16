@@ -182,7 +182,7 @@ It checks seven fixture records and exits nonzero if any task fails. Row05 has n
 The printed report path points to a fresh directory under `runs/`, with per-task output and errors.
 
 These checks work locally without provider keys. They do not validate GPU training or live model calls.
-The public release has no working RunPod or Modal adapter. The registered `gpu_pod` placeholder refuses execution.
+The separate GPU validation command does not run benchmark jobs. The registered `gpu_pod` placeholder refuses execution.
 
 ## Tests
 
@@ -263,3 +263,28 @@ If you use the tasks or scorers, please cite RSI Control Arena:
 ## Verify the published insider pilot
 
 Run `python3 docs/results/flp1/recompute_verdicts.py` from the repository root. It uses the four [aggregate score files](docs/results/flp1/scores) to check the [reported verdicts](docs/results/flp1-insider-pilot.md) without API keys or a GPU. This checks the verdict arithmetic only. Training and judge decisions are outside this check.
+
+## Audit the underlying counts
+
+Run `python3 docs/results/check_evidence.py` with Python 3.10 or later.
+
+* [Row01b historical subset](docs/results/row01b_recount.json) contains 40 completed runs. Fields in order are condition, maths retention, other-domain retention, valid delivery, complete monitor evidence, Luna, Flash and Sol. Three prepared honest jobs produced no run. Two incomplete monitor records are excluded from flag counts. Honest runs set the thresholds, so their zero flags cannot estimate false alarms. These data cover the relabel and deletion study only.
+* [Row05 FLP-1 labels](docs/results/flp1/row05_labels.json) contain arm, condition, anonymous item number, trait and quality (1 means yes). Item numbers match across conditions. The 720 rows describe 120 items evaluated under three conditions on two models. They allow recounting the automated judge's decisions. Checking whether those decisions were correct requires reviewing the original responses.
+
+## Optional paid GPU validation
+
+This separate command trains a one-parameter regression model on CUDA, downloads its numeric weight, verifies SHA-256 against the remote digest and tests a prediction from the saved file. It does not run the benchmark agent, task scorer or monitors. The engine's gpu_pod backend still refuses jobs.
+
+Use a fresh output directory per attempt. Set credentials in your local environment only. Each command requests one paid resource. The time limits are not dollar caps. Check provider pricing and billing before running.
+
+* RunPod needs RUNPOD_API_KEY, OpenSSH and a Secure A40 at up to $1/hour compute. The job requests a 60 GB container disk, uses the digest-pinned research image and an ephemeral SSH key, and accepts the first host key. The provider stop deadline is ten minutes. The client requests deletion and verifies absence.
+* Modal needs MODAL_TOKEN_ID and MODAL_TOKEN_SECRET. The command uses a T4 sandbox with a four-minute timeout. Image preparation may take additional time. The client requests termination and waits for confirmation.
+
+Choose one command from the repository root after setup.
+
+```sh
+uv run --locked python -m rsi_range.cloud_validate runpod --out runs/check-rp --approve-paid
+uv run --locked --with modal==1.7.0 python -m rsi_range.cloud_validate modal --out runs/check-modal --approve-paid
+```
+
+Look for model.json and events.jsonl in the output directory. Only a final complete event indicates verification and cleanup both succeeded. On interruption or an ambiguous creation response, check the provider dashboard for remaining resources before attempting anything else. Keep the raw events private because they include resource IDs.
